@@ -1,0 +1,401 @@
+---
+import Base from '../layouts/Base.astro';
+import Picture from '../components/Picture.astro';
+import ProjectGrid from '../components/ProjectGrid.astro';
+import Logo from '../components/Logo.astro';
+import { SITE, projects, forSale, categories, catSlug, u, askAbout, mailto } from '../lib/site';
+
+const bySlug = (s: string) => projects.find((p) => p.slug === s);
+const featured = forSale[0] ?? projects[0];
+// Three tall, high-contrast pieces for the fanned stack in the hero.
+const stack = [bySlug('carved-burl-bowl'), bySlug('flag-board'), bySlug('padauk-and-zebrawood-paddle')]
+  .filter(Boolean)
+  .concat(projects)
+  .filter((p, i, a) => p && p.slug !== featured.slug && a.findIndex((q) => q!.slug === p.slug) === i)
+  .slice(0, 3) as typeof projects;
+
+const chapters = [
+  {
+    id: 'norway-finland', n: 'I', title: 'Norway & Finland',
+    body: [
+      '<em>Skog</em> is Norwegian for forest. <em>Sisu</em> is Finnish for the quiet, stubborn grit that gets a hard job finished.',
+      'My family is Norwegian and Finnish, so the name is my two halves, side by side. The mark shows the north I come from: the forest, the sun, and the lakes.',
+    ],
+    logo: true,
+  },
+  {
+    id: 'iron-range', n: 'II', title: 'The Iron Range',
+    body: [
+      'In the late 1800s and early 1900s, thousands of Finns, Norwegians and Swedes came to northern Minnesota to work the iron mines and forests of the Mesabi and Vermilion ranges.',
+      "That's the world my family grew up in. Pine and birch, cold lakes, long winters, and people who didn't waste good timber. I'm the third generation of us here in the Midwest.",
+    ],
+    photo: bySlug('live-edge-walnut-and-oak'),
+  },
+  {
+    id: 'fathers-shop', n: 'III', title: "My father's shop",
+    body: [
+      'My father, Sigmund, was a carpenter. A lot of what I know about wood, and about doing a job properly, started with him.',
+      'Every piece I make is my way of honoring him and the people we come from.',
+    ],
+    photo: bySlug('oiling-day'),
+  },
+  {
+    id: 'sd-mn', n: 'IV', title: 'South Dakota & Minnesota',
+    body: [
+      `Today I build in ${SITE.town}, from any wood with a grain worth showing off.`,
+      'Look for the mark on the piece. Most new work carries the Skog &amp; Sisu stamp. Older pieces carry my original ELO stamp.',
+    ],
+    photo: bySlug('striped-trio'),
+  },
+];
+
+const woods = ['Walnut', 'Maple', 'Cherry', 'Padauk', 'Zebrawood', 'Wenge', 'Box elder burl', 'Oak', 'Yellowheart'];
+const sale = forSale.slice(0, 6);
+const homeCats = categories.filter((c) => projects.some((p) => p.category === c));
+const commission = mailto('Skog & Sisu: commission', "Hi Eivind,\n\nI'd like to talk about a piece made for me. Here's what I have in mind:\n\n");
+---
+<Base introLogo image={featured.photos[0].src}>
+  <!-- HERO: split screen, headline on birch, fanned photos on an iron-ore panel -->
+  <section class="hero" data-hero>
+    <div class="wrap hero-grid">
+      <div class="hero-text">
+        <p class="label hero-kicker"><span class="dot" aria-hidden="true"></span>{SITE.makerName} · {SITE.townShort}</p>
+        <h1>Built by hand, from the <em>Iron&nbsp;Range.</em></h1>
+        <p class="lede">Wooden art, boards and bowls by a Norwegian-Finnish woodworker, cut from any wood with a grain worth showing off. Every piece is different, because every tree is.</p>
+        <div class="hero-cta">
+          <a class="btn btn-buy" href={u('/work')}>See the work</a>
+          {forSale.length > 0 && <a class="btn" href={u('/available')}>{forSale.length} pieces available</a>}
+        </div>
+      </div>
+      <div class="hero-stage">
+        <div class="stack" data-stack data-parallax="0.06">
+          {stack.map((p, i) => (
+            <a class={`s s${i + 1}`} href={u(`/work/${p.slug}`)} aria-label={p.title}>
+              <Picture photo={p.photos[0]} class="pic--lg" eager sizes="(min-width: 900px) 340px, 60vw" />
+            </a>
+          ))}
+        </div>
+        <p class="stage-cap label">{stack.map((p) => p.title).join(' · ')}</p>
+      </div>
+    </div>
+    <a class="scroll-cue label" href="#featured" aria-label="Scroll to the featured piece"><span>Scroll</span><i aria-hidden="true"></i></a>
+  </section>
+
+  <!-- FEATURED PIECE -->
+  <section class="wrap section featured" id="featured" aria-labelledby="feat-title">
+    <a class="feat-photo" href={u(`/work/${featured.slug}`)} data-reveal>
+      <div class="feat-inner" data-parallax="0.05">
+        <Picture photo={featured.photos[0]} class="pic--lg" sizes="(min-width: 1000px) 620px, 100vw" />
+      </div>
+    </a>
+    <div class="feat-text" data-reveal style="--d:.12s">
+      <p class="label label--lake">Featured piece{featured.status === 'for_sale' ? ' · Available now' : ''}</p>
+      <h2 id="feat-title">{featured.title}</h2>
+      {featured.description && <p class="lede">{featured.description.split(/\n{2,}/)[0]}</p>}
+      <dl class="feat-specs">
+        {featured.wood && <div><dt>Wood</dt><dd>{featured.wood}</dd></div>}
+        {featured.dimensions && <div><dt>Size</dt><dd>{featured.dimensions}</dd></div>}
+        {featured.finish && <div><dt>Finish</dt><dd>{featured.finish}</dd></div>}
+      </dl>
+      <div class="feat-actions">
+        {featured.status === 'for_sale' && <a class="btn btn-buy" href={askAbout(featured.title)}>Ask about this piece</a>}
+        <a class="btn" href={u(`/work/${featured.slug}`)}>See the details</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- STORY: sticky chapter list on the left, chapters scroll on the right -->
+  <section class="story" aria-labelledby="story-title">
+    <div class="wrap">
+      <div class="story-head" data-reveal>
+        <p class="label label--lake">The story</p>
+        <h2 id="story-title">Four places in <em>one board.</em></h2>
+      </div>
+      <div class="story-grid">
+        <ol class="story-nav" aria-hidden="true">
+          {chapters.map((c, i) => (
+            <li data-nav={c.id} class={i === 0 ? 'is-active' : ''}><span class="n">{c.n}</span><span class="t">{c.title}</span></li>
+          ))}
+        </ol>
+        <div class="chapters">
+          {chapters.map((c) => (
+            <article class="chapter" data-ch={c.id} id={c.id}>
+              <div class="ch-media" data-reveal>
+                {c.logo
+                  ? <div class="ch-logo"><Logo size={260} title="The Skog & Sisu mark: forest, sun and lakes" /></div>
+                  : c.photo && <Picture photo={c.photo.photos[0]} class="pic--lg" sizes="(min-width: 1000px) 640px, 100vw" />}
+              </div>
+              <div class="ch-text" data-reveal style="--d:.1s">
+                <p class="ch-n label"><span>{c.n}</span></p>
+                <h3>{c.title}</h3>
+                {c.body.map((b) => <p set:html={b} />)}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WOODS MARQUEE -->
+  <section class="band woods" aria-labelledby="woods-title">
+    <h2 id="woods-title" class="visually-hidden">The woods I use</h2>
+    <p class="wrap label woods-label">The woods I use · any grain worth showing off</p>
+    <div class="marquee" aria-hidden="true">
+      <div class="track">
+        {[0, 1].map(() => woods.map((w) => <span class="w">{w}<i class="sep"></i></span>))}
+      </div>
+    </div>
+    <div class="marquee marquee--rev" aria-hidden="true">
+      <div class="track">
+        {[0, 1].map(() => woods.map((w) => <span class="w2">{w}</span>))}
+      </div>
+    </div>
+    <p class="visually-hidden">{woods.join(', ')}</p>
+  </section>
+
+  <!-- WORK GRID WITH FILTERS -->
+  <section class="wrap section" aria-labelledby="work-title" data-home-work>
+    <div class="section-head">
+      <div>
+        <p class="label label--lake">From the shop</p>
+        <h2 id="work-title">Recent <em>work</em></h2>
+      </div>
+      <a class="more" href={u('/work')}>All {projects.length} pieces</a>
+    </div>
+    <div class="chips" role="group" aria-label="Filter by type">
+      <button type="button" data-cat="" aria-pressed="true">All</button>
+      {homeCats.map((c) => <button type="button" data-cat={catSlug(c)} aria-pressed="false">{c}</button>)}
+    </div>
+    <ProjectGrid projects={projects} rowHeight={300} />
+    <p class="visually-hidden" aria-live="polite" data-live></p>
+  </section>
+
+  <!-- AVAILABLE BAND -->
+  {sale.length > 0 && (
+    <section class="band sale" aria-labelledby="sale-title">
+      <div class="wrap sale-head">
+        <div>
+          <p class="label">Available now · one of one</p>
+          <h2 id="sale-title">Ready to go <em>home.</em></h2>
+        </div>
+        <div class="sale-ctl">
+          <button type="button" class="arrow" data-sale-prev aria-label="Previous pieces"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button>
+          <button type="button" class="arrow" data-sale-next aria-label="Next pieces"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4l8 8-8 8"/></svg></button>
+        </div>
+      </div>
+      <ul class="sale-track" data-sale tabindex="0" aria-label="Pieces still available">
+        {sale.map((p) => (
+          <li class="sale-card">
+            <a href={u(`/work/${p.slug}`)} class="sale-photo"><Picture photo={p.photos[0]} sizes="(min-width: 900px) 380px, 78vw" /></a>
+            <div class="sale-meta">
+              <a href={u(`/work/${p.slug}`)} class="sale-title">{p.title}</a>
+            </div>
+            <a class="btn btn-buy sale-btn" href={askAbout(p.title)}>Ask about it</a>
+          </li>
+        ))}
+      </ul>
+      <p class="wrap sale-note label">Local pickup in {SITE.pickup} · Shipping quoted per piece · <a href={u('/available')}>See them all</a></p>
+    </section>
+  )}
+
+  <!-- COMMISSION CTA -->
+  <section class="wrap commission" aria-labelledby="com-title">
+    <p class="label label--lake" data-reveal>Commissions</p>
+    <h2 id="com-title" data-reveal>Got a wood you love, or a piece in mind? <em>Let's build it.</em></h2>
+    <div data-reveal style="--d:.15s"><a class="btn btn-buy" href={commission}>Start a commission</a> <a class="more" href={u('/about')}>Read the whole story</a></div>
+  </section>
+</Base>
+
+<script>
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Fan the hero stack out once the page has painted, then let it follow the pointer.
+  const hero = document.querySelector<HTMLElement>('[data-hero]')!;
+  const stack = document.querySelector<HTMLElement>('[data-stack]')!;
+  requestAnimationFrame(() => requestAnimationFrame(() => stack.classList.add('is-fanned')));
+  if (!still && matchMedia('(hover: hover)').matches) {
+    hero.addEventListener('pointermove', (e) => {
+      const r = hero.getBoundingClientRect();
+      stack.style.setProperty('--mx', (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3));
+      stack.style.setProperty('--my', (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3));
+    });
+    hero.addEventListener('pointerleave', () => { stack.style.setProperty('--mx', '0'); stack.style.setProperty('--my', '0'); });
+  }
+
+  // Story: highlight the chapter in view.
+  const navItems = [...document.querySelectorAll<HTMLElement>('[data-nav]')];
+  const chio = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) {
+      const id = (e.target as HTMLElement).dataset.ch;
+      navItems.forEach((n) => n.classList.toggle('is-active', n.dataset.nav === id));
+    }
+  }, { rootMargin: '-45% 0px -45% 0px' });
+  document.querySelectorAll('[data-ch]').forEach((c) => chio.observe(c));
+
+  // Home work grid: show 9 by default, all matches when filtered.
+  const root = document.querySelector<HTMLElement>('[data-home-work]')!;
+  const cards = [...root.querySelectorAll<HTMLElement>('.card')];
+  const live = root.querySelector<HTMLElement>('[data-live]')!;
+  function filter(cat: string) {
+    let shown = 0;
+    cards.forEach((c) => {
+      const ok = !cat || c.dataset.cat === cat;
+      const show = ok && (cat ? true : shown < 9);
+      c.hidden = !show;
+      if (show) { shown++; c.classList.add('is-in'); }
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-cat]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === cat)));
+    live.textContent = `${shown} pieces shown`;
+  }
+  root.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-cat]');
+    if (b) filter(b.dataset.cat ?? '');
+  });
+  filter('');
+
+  // Available track arrows.
+  const track = document.querySelector<HTMLElement>('[data-sale]');
+  if (track) {
+    const step = () => (track.querySelector<HTMLElement>('.sale-card')?.offsetWidth ?? 300) + 24;
+    document.querySelector('[data-sale-prev]')?.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: still ? 'auto' : 'smooth' }));
+    document.querySelector('[data-sale-next]')?.addEventListener('click', () => track.scrollBy({ left: step(), behavior: still ? 'auto' : 'smooth' }));
+  }
+</script>
+
+<style>
+  /* ---------- Hero ---------- */
+  .hero { position: relative; overflow: hidden; }
+  .hero::before {
+    content: ''; position: absolute; z-index: 0; background: var(--rust);
+    inset: auto 0 0 0; height: 470px;
+  }
+  @media (min-width: 900px) { .hero::before { inset: 0 0 0 auto; width: 43vw; height: auto; } }
+  .hero-grid { position: relative; z-index: 1; display: grid; gap: var(--s6); padding-top: var(--s6); }
+  @media (min-width: 900px) {
+    .hero-grid { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); align-items: center; min-height: calc(100svh - 76px); padding-block: var(--s7) var(--s8); }
+  }
+  .hero-kicker { display: flex; align-items: center; gap: var(--s2); margin-bottom: var(--s5); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--lake); box-shadow: 0 0 0 4px color-mix(in srgb, var(--lake) 20%, transparent); }
+  .hero h1 { margin-bottom: var(--s6); }
+  .hero h1 em { display: inline-block; }
+  .hero .lede { max-width: 40ch; color: var(--ink-soft); }
+  .hero-cta { display: flex; gap: var(--s3); flex-wrap: wrap; margin-top: var(--s6); }
+  .js .hero-text > * { opacity: 0; translate: 0 24px; animation: rise 1s var(--ease) forwards; }
+  .js .hero-text > :nth-child(2) { animation-delay: .1s; }
+  .js .hero-text > :nth-child(3) { animation-delay: .25s; }
+  .js .hero-text > :nth-child(4) { animation-delay: .4s; }
+  @keyframes rise { to { opacity: 1; translate: 0 0; } }
+
+  .hero-stage { position: relative; height: 470px; display: grid; place-items: center; }
+  @media (min-width: 900px) { .hero-stage { height: min(78vh, 720px); } }
+  .stack { --mx: 0; --my: 0; position: relative; width: min(62vw, 300px); aspect-ratio: 3 / 4; }
+  @media (min-width: 900px) { .stack { width: min(24vw, 340px); } }
+  .s { position: absolute; inset: 0; display: block; transition: transform 1.3s var(--ease), translate .7s ease-out; }
+  .s :global(.pic) { height: 100%; aspect-ratio: auto !important; }
+  .s1 { --dx: -58%; --dy: 8%; --r: -11deg; --depth: 10; z-index: 1; }
+  .s2 { --dx: 0%; --dy: -6%; --r: 2deg; --depth: 22; z-index: 3; }
+  .s3 { --dx: 56%; --dy: 10%; --r: 12deg; --depth: 14; z-index: 2; }
+  @media (max-width: 899px) { .s1 { --dx: -34%; } .s3 { --dx: 34%; } }
+  .s { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); translate: calc(var(--mx) * var(--depth) * 1px) calc(var(--my) * var(--depth) * 1px); }
+  .js .stack:not(.is-fanned) .s { transform: translate(0, 4%) rotate(0deg) scale(.92); }
+  .s:hover { z-index: 4; }
+  .s :global(.pic img) { transition: opacity .6s ease, scale 1s var(--ease); }
+  .s:hover :global(.pic img) { scale: 1.05; }
+  .stage-cap { position: absolute; bottom: var(--s4); left: 0; right: 0; text-align: center; color: color-mix(in srgb, var(--rust-ink) 80%, transparent); font-size: 0.7rem; padding-inline: var(--gutter); }
+  @media (max-width: 899px) { .stage-cap { display: none; } }
+  .scroll-cue { position: absolute; z-index: 2; left: 50%; bottom: var(--s4); translate: -50% 0; display: none; flex-direction: column; align-items: center; gap: var(--s2); text-decoration: none; }
+  @media (min-width: 900px) { .scroll-cue { display: flex; left: calc(var(--gutter) + 6px); translate: none; } }
+  .scroll-cue i { width: 1.5px; height: 40px; background: var(--ink); transform-origin: top; animation: cue 2.2s var(--ease) infinite; }
+  @keyframes cue { 0% { scale: 1 0; } 50% { scale: 1 1; transform-origin: top; } 51% { transform-origin: bottom; } 100% { scale: 1 0; transform-origin: bottom; } }
+
+  /* ---------- Featured ---------- */
+  .featured { display: grid; gap: var(--s7); align-items: center; }
+  @media (min-width: 1000px) { .featured { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s9); } }
+  .feat-photo { display: block; overflow: visible; }
+  .feat-photo :global(.pic) { max-height: 82vh; margin-inline: auto; }
+  .feat-text h2 { margin: var(--s3) 0 var(--s5); }
+  .feat-specs { margin: var(--s5) 0; font: 400 0.9rem/1.4 var(--mono); border-top: 1px solid var(--rule); }
+  .feat-specs div { display: grid; grid-template-columns: 8ch 1fr; gap: var(--s3); padding-block: 10px; border-bottom: 1px solid var(--rule); }
+  .feat-specs dt { color: var(--ink-soft); text-transform: uppercase; letter-spacing: .06em; }
+  .feat-specs dd { margin: 0; }
+  .feat-actions { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s6); }
+
+  /* ---------- Story ---------- */
+  .story { background: var(--paper-2); padding-block: var(--s9); }
+  .story-head { margin-bottom: var(--s8); }
+  .story-head h2 { max-width: 14ch; margin-top: var(--s3); }
+  .story-grid { display: grid; gap: var(--s7); }
+  @media (min-width: 1000px) { .story-grid { grid-template-columns: minmax(250px, 0.62fr) minmax(0, 2fr); gap: var(--s8); } }
+  .story-nav { display: none; }
+  @media (min-width: 1000px) {
+    .story-nav { display: grid; gap: var(--s4); align-self: start; position: sticky; top: 140px; list-style: none; margin: 0; padding: 0; }
+    .story-nav li { display: grid; grid-template-columns: 3ch 1fr; gap: var(--s3); align-items: baseline; color: color-mix(in srgb, var(--ink) 32%, transparent); transition: color .4s; }
+    .story-nav .n { font: 500 0.8rem/1 var(--mono); }
+    .story-nav .t { font: 400 clamp(1.25rem, .85rem + .75vw, 1.75rem)/1.1 var(--display); letter-spacing: -0.02em; transition: translate .5s var(--ease); }
+    .story-nav li.is-active { color: var(--rust); }
+    .story-nav li.is-active .t { translate: 10px 0; font-style: italic; }
+  }
+  .chapters { display: grid; gap: var(--s9); }
+  .chapter { display: grid; gap: var(--s5); }
+  @media (min-width: 1000px) { .chapter { min-height: 72vh; align-content: center; grid-template-columns: 1fr 1fr; gap: var(--s7); align-items: center; } }
+  .ch-media :global(.pic) { max-height: 70vh; }
+  .ch-logo { display: grid; place-items: center; aspect-ratio: 1; background: var(--rust); color: var(--rust-ink); border: var(--mat-w) solid var(--mat); box-shadow: 0 0 0 1px var(--rule); }
+  .ch-logo :global(svg) { width: 62%; height: auto; }
+  .ch-n span { display: inline-grid; place-items: center; min-width: 34px; height: 34px; border: 1px solid var(--lake); color: var(--lake); border-radius: 50%; }
+  .ch-text h3 { margin: var(--s4) 0 var(--s4); font-size: clamp(1.8rem, 1.3rem + 1.6vw, 2.6rem); }
+  .ch-text p { max-width: 46ch; }
+  .ch-text :global(em) { font-family: var(--display); font-size: 1.1em; color: var(--rust); }
+
+  /* ---------- Woods marquee ---------- */
+  .woods { padding-block: var(--s7); overflow: hidden; }
+  .woods-label { margin-bottom: var(--s5); }
+  .marquee { display: flex; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+  .track { display: flex; flex: none; width: max-content; animation: slide 46s linear infinite; }
+  .marquee--rev .track { animation-duration: 34s; animation-direction: reverse; }
+  .marquee:hover .track { animation-play-state: paused; }
+  @keyframes slide { to { transform: translateX(-50%); } }
+  .w { display: inline-flex; align-items: center; gap: .5em; padding-right: .5em; font: italic 300 clamp(3rem, 2rem + 5vw, 7.5rem)/1.05 var(--display); letter-spacing: -0.03em; white-space: nowrap; font-variation-settings: 'SOFT' 100, 'WONK' 1; }
+  .sep { width: .18em; height: .18em; border-radius: 50%; background: var(--lake-soft); flex: none; }
+  .w2 { padding: var(--s3) var(--s5) 0; font: 500 0.85rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--lake-soft); white-space: nowrap; }
+
+  /* ---------- Home work grid ---------- */
+  .chips { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s6); }
+  @media (max-width: 767px) {
+    .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
+    .chips::-webkit-scrollbar { display: none; }
+    .chips button { flex: none; }
+  }
+  .chips button { min-height: 42px; padding: 0 var(--s4); border: 1px solid var(--rule); border-radius: 99px; background: transparent; cursor: pointer; font: 500 0.92rem/1 var(--font); transition: background .25s, color .25s, border-color .25s; }
+  .chips button:hover { border-color: var(--ink); }
+  .chips button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+
+  /* ---------- Available band ---------- */
+  .sale { padding-block: var(--s9) var(--s7); }
+  .sale-head { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--s4); margin-bottom: var(--s6); flex-wrap: wrap; }
+  .sale-head h2 { margin-top: var(--s3); }
+  .sale-ctl { display: flex; gap: var(--s2); }
+  .arrow { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid currentColor; background: none; cursor: pointer; transition: background .25s, color .25s; }
+  .arrow:hover { background: var(--rust-ink); color: var(--rust); }
+  .arrow:focus-visible { outline-color: var(--rust-ink); }
+  .sale-track {
+    display: flex; gap: var(--s5); overflow-x: auto; scroll-snap-type: x mandatory; list-style: none; margin: 0;
+    padding: var(--s2) max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter))) var(--s5);
+    scroll-padding-inline: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter)));
+    scrollbar-width: thin; scrollbar-color: var(--rust-ink) transparent;
+  }
+  .sale-track:focus-visible { outline-color: var(--rust-ink); outline-offset: -4px; }
+  .sale-card { flex: 0 0 min(78vw, 360px); scroll-snap-align: start; display: grid; gap: var(--s3); align-content: start; }
+  .sale-photo { display: block; }
+  .sale-photo :global(.pic) { aspect-ratio: 4 / 5 !important; box-shadow: none; }
+  .sale-photo:hover :global(.pic img) { scale: 1.05; }
+  .sale-meta { display: flex; justify-content: space-between; gap: var(--s3); align-items: baseline; }
+  .sale-title { font: 400 1.4rem/1.15 var(--display); text-decoration: none; }
+  .sale-btn { justify-self: start; min-height: 46px; }
+  .sale-note { margin-top: var(--s4); text-transform: none; letter-spacing: .02em; }
+
+  /* ---------- Commission CTA ---------- */
+  .commission { padding-block: var(--s10) var(--s9); text-align: center; display: grid; justify-items: center; gap: var(--s5); }
+  .commission h2 { max-width: 18ch; }
+  .commission div { display: flex; gap: var(--s5); align-items: center; flex-wrap: wrap; justify-content: center; }
+</style>

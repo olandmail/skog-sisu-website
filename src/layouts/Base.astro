@@ -1,0 +1,80 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE, u } from '../lib/site';
+
+interface Props { title?: string; description?: string; image?: string; introLogo?: boolean; jsonLd?: object }
+const { title, description = SITE.description, image, introLogo = false, jsonLd } = Astro.props;
+const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} · Handmade woodwork`;
+const canonical = new URL(Astro.url.pathname, SITE.url).href;
+const ogImage = image ? new URL(image, SITE.url).href : undefined;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={u('/favicon.svg')} type="image/svg+xml" />
+    <meta name="theme-color" content="#f6f1e7" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title ?? SITE.name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content="website" />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..700,0..100,0..1&family=IBM+Plex+Mono:wght@400;500&family=Jost:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link rel="sitemap" href={u('/sitemap-index.xml')} />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <Header introLogo={introLogo} />
+    <main id="main"><slot /></main>
+    <Footer />
+    <script>
+      // Water-line dividers draw in; elements marked data-reveal rise in; blurred images fade to sharp.
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-drawn', 'is-in'); io.unobserve(e.target); }
+      }, { rootMargin: '0px 0px -8% 0px' });
+      document.querySelectorAll('.wave, [data-reveal]').forEach((el) => io.observe(el));
+
+      const loaded = (img: HTMLImageElement) => img.closest('.pic')?.classList.add('is-loaded');
+      document.querySelectorAll<HTMLImageElement>('.pic img').forEach((img) => {
+        if (img.complete && img.naturalWidth) loaded(img); else img.addEventListener('load', () => loaded(img), { once: true });
+      });
+
+      // Gentle scroll parallax: data-parallax="0.12" moves an element at a fraction of the scroll speed.
+      const still = matchMedia('(prefers-reduced-motion: reduce)');
+      const layers = [...document.querySelectorAll<HTMLElement>('[data-parallax]')];
+      if (layers.length && !still.matches) {
+        let ticking = false;
+        const update = () => {
+          const vh = innerHeight;
+          for (const el of layers) {
+            const r = (el.parentElement ?? el).getBoundingClientRect();
+            if (r.bottom < -200 || r.top > vh + 200) continue;
+            const k = Number(el.dataset.parallax) || 0.1;
+            el.style.setProperty('--py', `${((r.top + r.height / 2 - vh / 2) * -k).toFixed(1)}px`);
+          }
+          ticking = false;
+        };
+        addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+        addEventListener('resize', update);
+        update();
+      }
+
+      // Header gets a hairline once you scroll.
+      const head = document.querySelector('.site-header');
+      const onScroll = () => head?.classList.toggle('is-scrolled', scrollY > 8);
+      addEventListener('scroll', onScroll, { passive: true }); onScroll();
+    </script>
+  </body>
+</html>

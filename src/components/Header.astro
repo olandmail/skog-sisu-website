@@ -1,0 +1,65 @@
+---
+import Logo from './Logo.astro';
+import { forSale, u } from '../lib/site';
+interface Props { introLogo?: boolean }
+const { introLogo = false } = Astro.props;
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+const links = [
+  { href: '/work', label: 'Work' },
+  ...(forSale.length ? [{ href: '/available', label: 'Available' }] : []),
+  { href: '/about', label: 'Story' },
+  { href: '/contact', label: 'Contact' },
+];
+const isCurrent = (href: string) => path === u(href) || path.startsWith(u(href) + '/');
+---
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href={u('/')} aria-label="Skog & Sisu, home">
+      <Logo size={42} animate={introLogo} title="" />
+      <span class="wordmark" aria-hidden="true">Skog <span class="amp">&amp;</span> Sisu</span>
+    </a>
+    <nav aria-label="Main">
+      <ul>
+        {links.map((l) => (
+          <li><a href={u(l.href)} aria-current={isCurrent(l.href) ? 'page' : undefined}>{l.label}{l.href === '/available' && <span class="count">{forSale.length}</span>}</a></li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky; top: 0; z-index: 40;
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid transparent; transition: border-color .3s;
+  }
+  .site-header.is-scrolled { border-bottom-color: var(--rule); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); min-height: 76px; flex-wrap: wrap; padding-block: var(--s2); }
+  .brand { display: flex; align-items: center; gap: var(--s3); text-decoration: none; color: var(--ink); }
+  .wordmark { font: 700 1.05rem/1 var(--font); letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; }
+  .amp { font-family: var(--display); font-style: italic; font-weight: 400; letter-spacing: 0; color: var(--rust); font-size: 1.2em; }
+  ul { display: flex; gap: var(--s1); list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
+  nav a {
+    position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 var(--s3);
+    font: 500 0.95rem/1 var(--font); letter-spacing: 0.02em; text-decoration: none;
+  }
+  nav a::after {
+    content: ''; position: absolute; left: var(--s3); right: var(--s3); bottom: 8px; height: 1.5px;
+    background: var(--rust); scale: 0 1; transform-origin: left; transition: scale .35s var(--ease);
+  }
+  nav a:hover::after, nav a[aria-current='page']::after { scale: 1 1; }
+  .count {
+    display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 99px;
+    background: var(--rust); color: var(--rust-ink); font: 500 0.7rem/1 var(--mono);
+  }
+  @media (max-width: 600px) {
+    .bar { justify-content: center; gap: 0; }
+    .wordmark { font-size: 0.95rem; }
+    nav { width: 100%; }
+    ul { justify-content: center; }
+    nav a { padding: 0 var(--s2); font-size: 0.9rem; }
+    nav a::after { left: var(--s2); right: var(--s2); }
+  }
+</style>

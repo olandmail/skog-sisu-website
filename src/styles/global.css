@@ -1,0 +1,131 @@
+/* Skog & Sisu, version 3: "Iron Range". Birch paper, iron-ore rust, charcoal-brown ink, a cold lake blue.
+   One fixed palette on every device (no dark mode). */
+:root {
+  --paper: #f6f1e7;      /* birch */
+  --paper-2: #ece3d2;    /* deeper birch for panels */
+  --ink: #2a211b;        /* charcoal-brown */
+  --ink-soft: #6a5a4e;
+  --rule: #2a211b24;
+  --rust: #8a3b1e;       /* iron ore */
+  --rust-deep: #6f2d15;
+  --rust-ink: #f6f1e7;
+  --lake: #2f5d73;       /* the lakes in the mark */
+  --lake-soft: #9fc0cf;
+  --mat: #fffcf5;
+  --mat-w: 6px;
+
+  /* aliases older components use */
+  --pine: var(--lake);
+  --lingon: var(--rust);
+  --lingon-ink: var(--rust-ink);
+
+  --display: 'Fraunces', 'Iowan Old Style', Georgia, serif;
+  --font: 'Jost', 'Avenir Next', 'Avenir', 'Futura', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px; --s9: 112px; --s10: 160px;
+  --max: 1320px;
+  --gutter: 18px;
+  --measure: 60ch;
+
+  --t-sm: 0.875rem;
+  --t-body: 1.125rem;
+  --t-lg: clamp(1.2rem, 1.05rem + 0.6vw, 1.45rem);
+  --t-h3: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  --t-h2: clamp(2.2rem, 1.5rem + 3vw, 4.25rem);
+  --t-h1: clamp(2.9rem, 1.6rem + 5.6vw, 7.25rem);
+
+  --ease: cubic-bezier(.2, .7, .1, 1);
+  color-scheme: light;
+}
+@media (min-width: 768px) { :root { --gutter: 40px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 90px; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 var(--t-body)/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+img, svg { display: block; max-width: 100%; }
+img { height: auto; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+a:hover { color: var(--rust); }
+:focus-visible { outline: 2px solid var(--lake); outline-offset: 3px; }
+button { font: inherit; color: inherit; }
+::selection { background: var(--rust); color: var(--rust-ink); }
+
+h1, h2, h3 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-optical-sizing: auto;
+  font-variation-settings: 'SOFT' 50, 'WONK' 0;
+  letter-spacing: -0.02em;
+  line-height: 1.02;
+  margin: 0;
+  text-wrap: balance;
+}
+h1 { font-size: var(--t-h1); letter-spacing: -0.035em; }
+h2 { font-size: var(--t-h2); letter-spacing: -0.03em; }
+h3 { font-size: var(--t-h3); line-height: 1.1; }
+h1 em, h2 em, h3 em { font-style: italic; font-variation-settings: 'SOFT' 100, 'WONK' 1; color: var(--rust); }
+p { margin: 0 0 1em; text-wrap: pretty; }
+
+.wrap { width: 100%; max-width: var(--max); margin-inline: auto; padding-inline: var(--gutter); }
+.measure { max-width: var(--measure); }
+.label {
+  font: 500 0.78rem/1.4 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.label--lake { color: var(--lake); }
+.lede { font-size: var(--t-lg); line-height: 1.5; }
+.section { padding-block: var(--s9); }
+.section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s4); margin-bottom: var(--s7); flex-wrap: wrap; }
+.more {
+  display: inline-flex; align-items: center; gap: var(--s2);
+  font: 500 0.8rem/1 var(--mono); text-transform: uppercase; letter-spacing: 0.08em;
+  text-decoration: none; border-bottom: 1.5px solid currentColor; padding-bottom: 6px;
+}
+.more::after { content: '→'; transition: translate .3s var(--ease); }
+.more:hover::after { translate: 4px 0; }
+
+/* Full-bleed colour bands */
+.band { background: var(--rust); color: var(--rust-ink); }
+.band a:hover { color: var(--lake-soft); }
+.band .label { color: color-mix(in srgb, var(--rust-ink) 75%, transparent); }
+.band h1 em, .band h2 em { color: var(--lake-soft); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
+  min-height: 52px; padding: 0 var(--s5);
+  font: 500 0.95rem/1 var(--font); letter-spacing: 0.06em; text-transform: uppercase;
+  text-decoration: none; border: 1.5px solid currentColor; background: transparent; cursor: pointer;
+  border-radius: 999px; transition: background .25s, color .25s, border-color .25s;
+}
+.btn:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.btn-buy { background: var(--rust); border-color: var(--rust); color: var(--rust-ink); }
+.btn-buy:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.band .btn:hover { background: var(--rust-ink); border-color: var(--rust-ink); color: var(--rust); }
+.band .btn-buy { background: var(--rust-ink); border-color: var(--rust-ink); color: var(--rust); }
+.band .btn-buy:hover { background: var(--ink); border-color: var(--ink); color: var(--rust-ink); }
+
+[data-parallax] { translate: 0 var(--py, 0px); will-change: translate; }
+
+/* Reveal on scroll (only when JS is on) */
+.js [data-reveal] { opacity: 0; translate: 0 28px; transition: opacity .9s var(--ease), translate .9s var(--ease); transition-delay: var(--d, 0s); }
+.js [data-reveal].is-in { opacity: 1; translate: 0 0; }
+
+.skip { position: absolute; left: -9999px; top: 0; }
+.skip:focus { left: var(--s4); top: var(--s4); z-index: 100; background: var(--paper); padding: var(--s3) var(--s4); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .js [data-reveal] { opacity: 1; translate: none; }
+  [data-parallax] { translate: none !important; }
+}

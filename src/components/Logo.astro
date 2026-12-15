@@ -1,0 +1,53 @@
+---
+// Line-art redraw of the Skog & Sisu mark: circle, three spruces, sun, water.
+interface Props { size?: number; animate?: boolean; title?: string; class?: string }
+const { size = 44, animate = false, title = 'Skog & Sisu', class: cls = '' } = Astro.props;
+
+const R = 84; // inner radius where lines stop
+const sun = { x: 111, y: 54, r: 20 };
+const rays = Array.from({ length: 12 }, (_, i) => {
+  const a = (i * 30 - 90) * (Math.PI / 180);
+  const r1 = 27, r2 = 35;
+  return { x1: sun.x + r1 * Math.cos(a), y1: sun.y + r1 * Math.sin(a), x2: sun.x + r2 * Math.cos(a), y2: sun.y + r2 * Math.sin(a), i };
+}).filter((r) => r.y2 < 86);
+
+function wave(y: number, xStart?: number) {
+  const dx = Math.sqrt(R * R - (y - 100) ** 2);
+  const x0 = Math.max(100 - dx + 4, xStart ?? -Infinity), x1 = 100 + dx - 4;
+  let d = '';
+  for (let x = x0; x <= x1 + 0.01; x += 2.5) {
+    const yy = y + 2.4 * Math.sin((x / 46) * Math.PI * 2 + y * 0.35);
+    d += `${d ? 'L' : 'M'}${x.toFixed(1)} ${yy.toFixed(1)}`;
+  }
+  return d;
+}
+const waves = [wave(84, 124), wave(94, 98), ...Array.from({ length: 9 }, (_, i) => wave(105 + i * 9.4))];
+
+function tree(x: number, top: number, bottom: number) {
+  const parts = [`M${x} ${top}V${bottom}`];
+  const tiers = Math.round((bottom - top - 14) / 8);
+  for (let i = 0; i < tiers; i++) {
+    const y = top + 4 + i * 8;
+    const w = 4 + i * 1.6;
+    parts.push(`M${x} ${y}L${x - w} ${y + 6}M${x} ${y}L${x + w} ${y + 6}`);
+  }
+  return parts.join('');
+}
+const trees = [tree(27, 62, 104), tree(44, 40, 104), tree(64, 40, 104)];
+---
+<svg class:list={['logo', { 'logo--animate': animate }, cls]} width={size} height={size} viewBox="0 0 200 200" role="img" aria-label={title} fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="100" cy="100" r="92" stroke-width="6" />
+  <g stroke-width="5">{trees.map((d) => <path d={d} />)}</g>
+  <circle cx={sun.x} cy={sun.y} r={sun.r} fill="currentColor" stroke="none" />
+  <g stroke-width="5" class="rays">
+    {rays.map((r) => <line x1={r.x1.toFixed(1)} y1={r.y1.toFixed(1)} x2={r.x2.toFixed(1)} y2={r.y2.toFixed(1)} style={`--i:${r.i}`} />)}
+  </g>
+  <g stroke-width="5">{waves.map((d) => <path d={d} />)}</g>
+</svg>
+
+<style>
+  .logo { flex: none; }
+  .logo--animate .rays line { opacity: 0; animation: ray 0.25s ease-out forwards; animation-delay: calc(var(--i) * 30ms + 150ms); }
+  @keyframes ray { to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .logo--animate .rays line { opacity: 1; } }
+</style>

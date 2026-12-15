@@ -1,0 +1,247 @@
+---
+import Base from '../../layouts/Base.astro';
+import Picture from '../../components/Picture.astro';
+import ProjectGrid from '../../components/ProjectGrid.astro';
+import Wave from '../../components/Wave.astro';
+import { projects, related, SITE, u, askAbout, mailto, type Project } from '../../lib/site';
+
+export function getStaticPaths() {
+  return projects.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props as { p: Project };
+const [first] = p.photos;
+const specs = [
+  ['Wood', p.wood], ['Finish', p.finish], ['Size', p.dimensions], ['Year', p.year],
+].filter(([, v]) => v) as [string, string | number][];
+const more = related(p);
+const likeThis = mailto(`Skog & Sisu: something like the ${p.title}`, `Hi Eivind,\n\nI saw the ${p.title} on your website. Could you make something like it for me?\n\n`);
+---
+<Base title={p.title} description={p.description?.slice(0, 155) ?? `${p.title}, handmade by Skog & Sisu.`} image={first.src}>
+  <article class="wrap project">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href={u('/work')}>Work</a> <span aria-hidden="true">/</span> {p.category ?? 'Piece'}</nav>
+
+    <div class="layout">
+      <div class="gallery" data-gallery tabindex="0" aria-roledescription="carousel" aria-label={`${p.title}, ${p.photos.length} photo${p.photos.length > 1 ? 's' : ''}`}>
+        <div class="stage">
+          {p.photos.map((ph, i) => (
+            <button type="button" class:list={['slide', { 'is-active': i === 0 }]} data-slide={i} style={`--ar:${(ph.width / ph.height).toFixed(3)}`} aria-label={`Open photo ${i + 1} of ${p.photos.length} full screen`} aria-hidden={i === 0 ? undefined : 'true'} tabindex={i === 0 ? 0 : -1}>
+              <Picture photo={ph} class="pic--lg" eager={i === 0} sizes="(min-width: 1100px) 760px, 100vw" />
+            </button>
+          ))}
+          {p.photos.length > 1 && (
+            <>
+              <button type="button" class="nav nav-prev" data-prev aria-label="Previous photo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button>
+              <button type="button" class="nav nav-next" data-next aria-label="Next photo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4l8 8-8 8"/></svg></button>
+            </>
+          )}
+        </div>
+        {p.photos.length > 1 && (
+          <div class="g-foot">
+            <p class="g-count label" aria-live="polite"><span data-cur>1</span> / {p.photos.length}</p>
+            <div class="thumbs" role="group" aria-label="Choose a photo">
+              {p.photos.map((ph, i) => (
+                <button type="button" class:list={['thumb', { 'is-active': i === 0 }]} data-thumb={i} aria-label={`Show photo ${i + 1}`} aria-pressed={i === 0 ? 'true' : 'false'}>
+                  <img src={`${ph.base}-640.webp`} alt="" width={ph.width} height={ph.height} loading="lazy" decoding="async" />
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div class="info">
+        <p class="label label--lake">{p.category ?? 'Handmade'}{p.year ? ` · ${p.year}` : ''}</p>
+        <h1>{p.title}</h1>
+
+        {p.status === 'for_sale' && (
+          <div class="status">
+            <p class="tag tag--avail">Available</p>
+            <p>This one is still looking for a home. Send me a note and we'll talk it over.</p>
+            <div class="actions">
+              <a class="btn btn-buy" href={askAbout(p.title)}>Ask about this piece</a>
+            </div>
+            <p class="note label">One of one · Local pickup in {SITE.pickup} · Shipping quoted per piece</p>
+          </div>
+        )}
+        {p.status === 'sold' && (
+          <div class="status">
+            <p class="tag">Sold</p>
+            <p>Want something like this? Every piece is one of a kind, but I'm happy to build you one in the same spirit.</p>
+            <a class="btn" href={likeThis}>Ask about a commission</a>
+          </div>
+        )}
+        {(!p.status || p.status === 'gallery') && (
+          <div class="status">
+            <p>Like this one? Every piece is one of a kind, but I'm happy to talk about building you something in the same spirit.</p>
+            <a class="btn" href={likeThis}>Ask about something like it</a>
+          </div>
+        )}
+
+        {p.description && <div class="desc">{p.description.split(/\n{2,}/).map((para) => <p>{para}</p>)}</div>}
+
+        {specs.length > 0 && (
+          <dl class="specs">
+            {specs.map(([k, v]) => (<div><dt>{k}</dt><dd>{v}</dd></div>))}
+          </dl>
+        )}
+      </div>
+    </div>
+  </article>
+
+  {more.length > 0 && (
+    <>
+      <Wave />
+      <section class="section wrap" aria-labelledby="more">
+        <div class="section-head"><h2 id="more">More work</h2><a class="more" href={u('/work')}>See everything</a></div>
+        <ProjectGrid projects={more} rowHeight={240} />
+      </section>
+    </>
+  )}
+
+  <dialog class="lightbox" aria-label={`${p.title} photos`}>
+    <div class="lb-stage"><img alt="" /></div>
+    <p class="lb-count label" aria-live="polite"></p>
+    <button type="button" class="lb-btn lb-close" aria-label="Close">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>
+    </button>
+    {p.photos.length > 1 && (
+      <>
+        <button type="button" class="lb-btn lb-prev" aria-label="Previous photo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button>
+        <button type="button" class="lb-btn lb-next" aria-label="Next photo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4l8 8-8 8"/></svg></button>
+      </>
+    )}
+  </dialog>
+  <script type="application/json" id="photos" set:html={JSON.stringify(p.photos.map((ph) => ({ src: ph.src, alt: ph.alt })))} />
+</Base>
+
+<script>
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dialog = document.querySelector<HTMLDialogElement>('.lightbox')!;
+  const img = dialog.querySelector('img')!;
+  const count = dialog.querySelector<HTMLElement>('.lb-count')!;
+  const photos: { src: string; alt: string }[] = JSON.parse(document.getElementById('photos')!.textContent!);
+  const wrap = (n: number) => (n + photos.length) % photos.length;
+
+  // ---- Inline gallery
+  const gallery = document.querySelector<HTMLElement>('[data-gallery]')!;
+  const slides = [...gallery.querySelectorAll<HTMLButtonElement>('[data-slide]')];
+  const thumbs = [...gallery.querySelectorAll<HTMLButtonElement>('[data-thumb]')];
+  const cur = gallery.querySelector<HTMLElement>('[data-cur]');
+  let g = 0;
+  function go(n: number) {
+    g = wrap(n);
+    slides.forEach((s, i) => {
+      const on = i === g;
+      s.classList.toggle('is-active', on);
+      s.tabIndex = on ? 0 : -1;
+      if (on) s.removeAttribute('aria-hidden'); else s.setAttribute('aria-hidden', 'true');
+    });
+    thumbs.forEach((t, i) => { t.classList.toggle('is-active', i === g); t.setAttribute('aria-pressed', String(i === g)); });
+    thumbs[g]?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: still ? 'auto' : 'smooth' });
+    if (cur) cur.textContent = String(g + 1);
+  }
+  gallery.querySelector('[data-prev]')?.addEventListener('click', () => go(g - 1));
+  gallery.querySelector('[data-next]')?.addEventListener('click', () => go(g + 1));
+  thumbs.forEach((t) => t.addEventListener('click', () => go(Number(t.dataset.thumb))));
+  gallery.addEventListener('keydown', (e) => {
+    if (photos.length < 2 || dialog.open) return;
+    if (e.key === 'ArrowRight') { go(g + 1); e.preventDefault(); }
+    if (e.key === 'ArrowLeft') { go(g - 1); e.preventDefault(); }
+  });
+  let gx: number | null = null;
+  let swiped = false;
+  const stage = gallery.querySelector<HTMLElement>('.stage')!;
+  stage.addEventListener('touchstart', (e) => { gx = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+  stage.addEventListener('touchend', (e) => {
+    if (gx === null || photos.length < 2) return;
+    const dx = e.changedTouches[0].clientX - gx;
+    if (Math.abs(dx) > 40) { go(dx < 0 ? g + 1 : g - 1); swiped = true; setTimeout(() => (swiped = false), 350); }
+    gx = null;
+  });
+
+  // ---- Lightbox
+  let i = 0;
+  function show(n: number) {
+    i = wrap(n);
+    img.src = photos[i].src;
+    img.alt = photos[i].alt;
+    count.textContent = photos.length > 1 ? `${i + 1} / ${photos.length}` : '';
+  }
+  slides.forEach((b) => b.addEventListener('click', () => { if (swiped) return; show(Number(b.dataset.slide)); dialog.showModal(); }));
+  dialog.addEventListener('close', () => go(i));
+  dialog.querySelector('.lb-close')!.addEventListener('click', () => dialog.close());
+  dialog.querySelector('.lb-prev')?.addEventListener('click', () => show(i - 1));
+  dialog.querySelector('.lb-next')?.addEventListener('click', () => show(i + 1));
+  dialog.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') show(i + 1);
+    if (e.key === 'ArrowLeft') show(i - 1);
+  });
+  dialog.addEventListener('click', (e) => { if (e.target === dialog || (e.target as HTMLElement).classList.contains('lb-stage')) dialog.close(); });
+  let x0: number | null = null;
+  dialog.addEventListener('touchstart', (e) => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+  dialog.addEventListener('touchend', (e) => {
+    if (x0 === null || photos.length < 2) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 50) show(dx < 0 ? i + 1 : i - 1);
+    x0 = null;
+  });
+</script>
+
+<style>
+  .project { padding-top: var(--s5); }
+  .crumbs { margin-bottom: var(--s6); }
+  .crumbs a { text-decoration: none; }
+  .crumbs a:hover { text-decoration: underline; }
+  .layout { display: grid; gap: var(--s7); }
+  .layout > * { min-width: 0; }
+  @media (min-width: 1000px) { .layout { grid-template-columns: minmax(0, 1.45fr) minmax(330px, 1fr); gap: var(--s8); align-items: start; } .info { position: sticky; top: 110px; } }
+
+  /* Gallery */
+  .gallery { --stageH: min(78vh, 800px); outline: none; }
+  .gallery:focus-visible .stage { outline: 2px solid var(--lake); outline-offset: 6px; }
+  .stage { position: relative; display: grid; place-items: center; }
+  .slide { grid-area: 1 / 1; display: block; padding: 0; border: 0; background: none; cursor: zoom-in; width: min(100%, calc(var(--stageH) * var(--ar))); opacity: 0; visibility: hidden; scale: .985; transition: opacity .55s ease, scale .8s var(--ease), visibility 0s .55s; }
+  .slide.is-active { opacity: 1; visibility: visible; scale: 1; transition: opacity .55s ease, scale .8s var(--ease), visibility 0s; }
+  .slide:hover :global(.pic img) { scale: 1.03; }
+  @media (max-width: 999px) { .gallery { --stageH: 999vh; } .stage { margin-inline: calc(var(--gutter) * -1); } }
+  .nav { position: absolute; z-index: 2; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; border: 0; background: color-mix(in srgb, var(--mat) 92%, transparent); color: var(--ink); cursor: pointer; box-shadow: 0 6px 20px -10px #2a211b99; transition: background .25s, color .25s, scale .25s; }
+  .nav:hover { background: var(--rust); color: var(--rust-ink); scale: 1.06; }
+  .nav-prev { left: 12px; }
+  .nav-next { right: 12px; }
+  .g-foot { display: flex; align-items: center; gap: var(--s4); margin-top: var(--s4); }
+  .g-count { margin: 0; flex: none; font-size: 0.85rem; color: var(--ink); }
+  .g-count span { color: var(--rust); font-size: 1.3em; }
+  .thumbs { display: flex; gap: var(--s2); overflow-x: auto; scrollbar-width: none; padding: 4px; }
+  .thumbs::-webkit-scrollbar { display: none; }
+  .thumb { flex: none; width: 72px; height: 72px; padding: 0; border: 3px solid var(--mat); background: var(--paper-2); cursor: pointer; opacity: .55; box-shadow: 0 0 0 1px var(--rule); transition: opacity .25s, box-shadow .25s; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .thumb:hover { opacity: .9; }
+  .thumb.is-active { opacity: 1; box-shadow: 0 0 0 2px var(--rust); }
+
+  /* Info */
+  .info h1 { font-size: clamp(2.4rem, 1.6rem + 2.6vw, 4rem); margin: var(--s3) 0 var(--s5); }
+  .status { padding-block: var(--s5); border-block: 1px solid var(--rule); margin-bottom: var(--s5); }
+  .tag { display: inline-block; font: 500 0.85rem/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--rust-ink); background: var(--rust); padding: 8px 12px; border-radius: 99px; margin-bottom: var(--s4); }
+  .tag--avail { background: var(--lake); color: var(--paper); }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--s3); }
+  .actions .btn { flex: 1 1 180px; }
+  .note { margin: var(--s4) 0 0; text-transform: none; letter-spacing: 0.02em; }
+  .desc { max-width: var(--measure); font-size: 1.15rem; }
+  .desc p:first-child::first-letter { float: left; font: 400 3.6em/0.8 var(--display); color: var(--rust); margin: 0.08em 0.08em 0 0; }
+  .specs { margin: var(--s5) 0 0; padding: 0; border-top: 1px solid var(--rule); font-family: var(--mono); font-size: 0.875rem; }
+  .specs div { display: grid; grid-template-columns: 8ch 1fr; gap: var(--s3); padding-block: 10px; border-bottom: 1px solid var(--rule); }
+  .specs dt { color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.06em; }
+  .specs dd { margin: 0; }
+
+  /* Lightbox: deep charcoal-brown, never pure black */
+  .lightbox { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #241b16; color: var(--paper); }
+  .lightbox::backdrop { background: #241b16; }
+  .lb-stage { position: absolute; inset: 56px 0; display: grid; place-items: center; overflow: auto; touch-action: pinch-zoom; }
+  .lb-stage img { max-width: calc(100vw - 32px); max-height: calc(100dvh - 112px); width: auto; height: auto; object-fit: contain; }
+  .lb-btn { position: absolute; display: grid; place-items: center; width: 48px; height: 48px; background: none; border: 0; color: inherit; cursor: pointer; }
+  .lb-btn:focus-visible { outline-color: var(--paper); }
+  .lb-close { top: 4px; right: 4px; }
+  .lb-prev { left: 4px; top: 50%; translate: 0 -50%; }
+  .lb-next { right: 4px; top: 50%; translate: 0 -50%; }
+  .lb-count { position: absolute; bottom: 16px; left: 0; right: 0; text-align: center; color: var(--lake-soft); margin: 0; }
+</style>

@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE, u, mailto } from '../lib/site';
+---
+<Base title="Contact" description="Ask about a piece, a commission, or anything else.">
+  <section class="wrap contact">
+    <div class="intro measure">
+      <p class="label label--lake">Contact</p>
+      <h1>Say <em>hello.</em></h1>
+      <p class="lede">Ask about a piece, start a commission, or just tell me what you think. I read everything and usually reply within a day or two.</p>
+    </div>
+
+    <div class="ways">
+      <a class="way" href={mailto('Skog & Sisu: a question')}>
+        <span class="label">Ask about a piece</span>
+        <span class="t">Write to me</span>
+        <span class="d">Tell me which piece you're looking at, or send a photo of it.</span>
+      </a>
+      <a class="way" href={mailto('Skog & Sisu: commission', "Hi Eivind,\n\nI'd like to talk about a piece made for me. Here's what I have in mind:\n\n")}>
+        <span class="label">Commissions</span>
+        <span class="t">Start a commission</span>
+        <span class="d">A size, a use, a wood you love, or a photo of something you like.</span>
+      </a>
+      <p class="label direct">Email: <a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+      <p class="hint">The buttons open your email with a subject already filled in. <a href={u('/work')}>Browse the work</a> first if you like.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .contact { display: grid; gap: var(--s7); padding-block: var(--s8); }
+  @media (min-width: 900px) { .contact { grid-template-columns: 1fr 1.1fr; gap: var(--s8); align-items: start; } }
+  .intro h1 { margin: var(--s3) 0 var(--s5); }
+  .ways { display: grid; gap: var(--s4); }
+  .way {
+    display: grid; gap: var(--s2); padding: var(--s5); text-decoration: none; color: inherit;
+    background: var(--mat); border: 1px solid var(--rule); border-left: 4px solid var(--rust);
+    transition: border-color .25s, translate .35s var(--ease);
+  }
+  .way:hover { border-left-color: var(--lake); translate: 4px 0; }
+  .way .t { font: 400 clamp(1.6rem, 1.2rem + 1vw, 2.2rem)/1.1 var(--display); letter-spacing: -0.02em; }
+  .way:hover .t { color: var(--rust); }
+  .way .d { color: var(--ink-soft); }
+  .direct { margin-top: var(--s3); text-transform: none; letter-spacing: 0.02em; }
+  .hint { margin: 0; color: var(--ink-soft); font-size: 0.95rem; }
+</style>

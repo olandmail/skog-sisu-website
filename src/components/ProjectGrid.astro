@@ -1,0 +1,86 @@
+---
+// Justified rows: every photo keeps its real shape; rows fill the width.
+// Hover: the photo zooms, a caption slides up, and a second photo (if any) crossfades in.
+import Picture from './Picture.astro';
+import { catSlug, u, type Project } from '../lib/site';
+interface Props { projects: Project[]; rowHeight?: number; eagerFirst?: number }
+const { projects, rowHeight = 320, eagerFirst = 0 } = Astro.props;
+---
+<ul class="pgrid" style={`--row:${rowHeight}px`}>
+  {projects.map((p, i) => {
+    const ph = p.photos[0];
+    const ar = ph.width / ph.height;
+    const sizes = `(min-width: 768px) ${Math.round(ar * rowHeight * 1.3)}px, ${Math.round(ar * 220 * 1.3)}px`;
+    return (
+      <li class="card" style={`--ar:${ar.toFixed(3)};--d:${(i % 4) * 0.08}s`} data-reveal data-cat={p.category ? catSlug(p.category) : ''} data-status={p.status ?? 'gallery'}>
+        <a href={u(`/work/${p.slug}`)}>
+          <span class="thumb">
+            <Picture photo={ph} eager={i < eagerFirst} sizes={sizes} />
+            {p.photos[1] && <span class="alt" aria-hidden="true"><Picture photo={p.photos[1]} sizes={sizes} /></span>}
+            {p.photos.length > 1 && (
+              <span class="count" aria-label={`${p.photos.length} photos`}>
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="4.5" width="10" height="10"/><path d="M4.5 1.5h10v10"/></svg>
+                {p.photos.length}
+              </span>
+            )}
+            <span class="cap" aria-hidden="true">
+              <span>{p.wood ?? p.category ?? 'Handmade'}</span>
+              <span class="go">View →</span>
+            </span>
+          </span>
+          <span class="meta">
+            <span class="title">{p.title}</span>
+            {p.status === 'for_sale' && <span class="avail">Available</span>}
+            {p.status === 'sold' && <span class="sold">Sold</span>}
+          </span>
+        </a>
+      </li>
+    );
+  })}
+</ul>
+
+<style>
+  .pgrid { --row: 320px; display: flex; flex-wrap: wrap; gap: var(--s6) var(--s4); list-style: none; margin: 0; padding: 0; }
+  .pgrid::after { content: ''; flex-grow: 1e6; }
+  .card { flex-grow: calc(var(--ar) * 100); flex-basis: calc(var(--ar) * var(--row) * 0.62); min-width: 0; }
+  @media (min-width: 768px) { .card { flex-basis: calc(var(--ar) * var(--row)); } }
+  .card a { display: block; text-decoration: none; color: inherit; }
+  .thumb { position: relative; display: block; }
+  .alt :global(.pic) { position: absolute !important; inset: 0; opacity: 0; transition: opacity .6s ease; box-shadow: none; }
+  .card a:hover .alt :global(.pic), .card a:focus-visible .alt :global(.pic) { opacity: 1; }
+  .card a:hover :global(.pic img) { scale: 1.06; }
+  .count {
+    position: absolute; z-index: 2; top: 16px; right: 16px; display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 9px; border-radius: 99px; background: var(--mat); color: var(--ink);
+    font: 500 0.75rem/1 var(--mono); box-shadow: 0 0 0 1px var(--rule);
+  }
+  .cap {
+    position: absolute; z-index: 2; left: var(--mat-w); right: var(--mat-w); bottom: var(--mat-w);
+    display: flex; justify-content: space-between; gap: var(--s3); padding: var(--s5) var(--s4) var(--s3);
+    background: linear-gradient(to top, #2a211bcc, #2a211b00); color: var(--paper);
+    font: 500 0.75rem/1.3 var(--mono); letter-spacing: 0.06em; text-transform: uppercase;
+    translate: 0 100%; opacity: 0; transition: translate .45s var(--ease), opacity .45s;
+    pointer-events: none;
+  }
+  .cap span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .go { flex: none; color: var(--lake-soft); }
+  .card a:hover .cap, .card a:focus-visible .cap { translate: 0 0; opacity: 1; }
+  @media (hover: none) { .cap { display: none; } }
+  .meta { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s3); padding-top: var(--s3); }
+  .title { font: 400 1.3rem/1.15 var(--display); letter-spacing: -0.01em; transition: color .25s; }
+  .card a:hover .title { color: var(--rust); }
+  .avail, .sold { font: 500 0.82rem/1 var(--mono); letter-spacing: 0.04em; white-space: nowrap; text-transform: uppercase; }
+  .avail { color: var(--lake); }
+  .sold { color: var(--rust); }
+  .card[hidden] { display: none; }
+  /* Phones: a calm two-column grid, photos cropped to one shape. */
+  @media (max-width: 600px) {
+    .pgrid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5) var(--s3); }
+    .pgrid::after { display: none; }
+    .thumb > :global(.pic) { aspect-ratio: 4 / 5 !important; }
+    .pgrid { --mat-w: 4px; }
+    .count { top: 10px; right: 10px; padding: 4px 7px; }
+    .meta { flex-direction: column; gap: 4px; }
+    .title { font-size: 1.05rem; }
+  }
+</style>

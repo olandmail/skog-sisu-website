@@ -1,0 +1,95 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectGrid from '../../components/ProjectGrid.astro';
+import { projects, categories, catSlug, forSale } from '../../lib/site';
+const sold = projects.filter((p) => p.status === 'sold').length;
+---
+<Base title="Work" description="Every piece I've built: wooden art, boards, bowls and more.">
+  <section class="wrap head">
+    <p class="label label--lake">{projects.length} pieces · newest first</p>
+    <h1>The <em>work.</em></h1>
+    <p class="lede measure">Everything I've made and photographed, newest first. Tap any piece for more photos and the story behind it.</p>
+  </section>
+
+  <section class="wrap" aria-label="Filters">
+    <div class="filters" data-filters>
+      <div class="chips" role="group" aria-label="Category">
+        <button type="button" data-key="cat" data-value="" aria-pressed="true">All <span>{projects.length}</span></button>
+        {categories.map((c) => (
+          <button type="button" data-key="cat" data-value={catSlug(c)} aria-pressed="false">{c} <span>{projects.filter((p) => p.category === c).length}</span></button>
+        ))}
+      </div>
+      <div class="chips" role="group" aria-label="Availability">
+        <button type="button" data-key="status" data-value="" aria-pressed="true">Any</button>
+        <button type="button" data-key="status" data-value="for_sale" aria-pressed="false">Available <span>{forSale.length}</span></button>
+        <button type="button" data-key="status" data-value="sold" aria-pressed="false">Sold <span>{sold}</span></button>
+      </div>
+    </div>
+    <p class="label empty" data-empty hidden>Nothing matches those filters. <button type="button" data-reset>Show everything</button></p>
+    <p class="visually-hidden" aria-live="polite" data-live></p>
+  </section>
+
+  <section class="wrap grid-wrap">
+    <ProjectGrid projects={projects} eagerFirst={4} />
+  </section>
+</Base>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-filters]')!;
+  const cards = [...document.querySelectorAll<HTMLElement>('.card')];
+  const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+  const live = document.querySelector<HTMLElement>('[data-live]')!;
+
+  function apply() {
+    const params = new URLSearchParams(location.search);
+    const cat = params.get('cat') ?? '';
+    const status = params.get('status') ?? '';
+    root.querySelectorAll<HTMLButtonElement>('button').forEach((b) => {
+      b.setAttribute('aria-pressed', String((params.get(b.dataset.key!) ?? '') === b.dataset.value));
+    });
+    let shown = 0;
+    for (const c of cards) {
+      const ok = (!cat || c.dataset.cat === cat) && (!status || c.dataset.status === status);
+      c.hidden = !ok;
+      if (ok) c.classList.add('is-in');
+      if (ok) shown++;
+    }
+    empty.hidden = shown > 0;
+    live.textContent = `${shown} piece${shown === 1 ? '' : 's'} shown`;
+  }
+
+  root.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-key]');
+    if (!b) return;
+    const params = new URLSearchParams(location.search);
+    if (b.dataset.value) params.set(b.dataset.key!, b.dataset.value); else params.delete(b.dataset.key!);
+    const qs = params.toString();
+    history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
+    apply();
+  });
+  document.querySelector('[data-reset]')!.addEventListener('click', () => { history.replaceState(null, '', location.pathname); apply(); });
+  apply();
+</script>
+
+<style>
+  .head { padding-block: var(--s8) var(--s6); }
+  .head h1 { margin: var(--s3) 0 var(--s5); }
+  .head .lede { color: var(--ink-soft); }
+  .filters { display: flex; flex-direction: column; gap: var(--s3); padding-bottom: var(--s5); border-bottom: 1px solid var(--rule); margin-bottom: var(--s6); }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
+  @media (max-width: 767px) {
+    .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
+    .chips::-webkit-scrollbar { display: none; }
+    .chips button { flex: none; }
+  }
+  .chips button {
+    min-height: 42px; padding: 0 var(--s4); border: 1px solid var(--rule); border-radius: 99px; background: transparent; cursor: pointer;
+    font: 500 0.92rem/1 var(--font); transition: background .25s, color .25s, border-color .25s;
+  }
+  .chips button span { opacity: 0.55; margin-left: 4px; font: 500 0.75rem/1 var(--mono); }
+  .chips button:hover { border-color: var(--ink); }
+  .chips button[aria-pressed='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .empty button { background: none; border: 0; text-decoration: underline; cursor: pointer; font: inherit; }
+  .grid-wrap { padding-bottom: var(--s6); }
+  html:not(.js) .filters { display: none; }
+</style>

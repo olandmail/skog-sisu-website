@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import { u } from '../lib/site';
+---
+<Base title="Not found">
+  <section class="wrap" style="padding-block: var(--s9); max-width: 60ch;">
+    <p class="label">404</p>
+    <h1 style="margin: var(--s3) 0 var(--s5);">Lost in the <em>woods.</em></h1>
+    <p class="lede">That page doesn't exist, or it's been moved. <a href={u('/work')}>See all the work</a> or <a href={u('/')}>head home</a>.</p>
+  </section>
+</Base>

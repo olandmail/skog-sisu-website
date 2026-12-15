@@ -1,0 +1,54 @@
+---
+import { SITE, u } from '../lib/site';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer band">
+  <div class="wrap">
+    <p class="big" aria-hidden="true">Skog <em>&amp;</em> Sisu</p>
+    <div class="grid">
+      <div class="mark">
+        <svg width="64" height="40" viewBox="0 0 64 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 12V38M12 14l-4 4M12 14l4 4M12 20l-6 5M12 20l6 5M12 27l-7 6M12 27l7 6" />
+          <path d="M32 2V38M32 4l-4 4M32 4l4 4M32 10l-5 5M32 10l5 5M32 17l-6 5M32 17l6 5M32 24l-8 7M32 24l8 7" />
+          <path d="M52 6V38M52 8l-4 4M52 8l4 4M52 14l-5 5M52 14l5 5M52 21l-6 5M52 21l6 5M52 28l-7 6M52 28l7 6" />
+        </svg>
+        <p class="tag">Built by hand in {SITE.town},<br />by a son of the Iron Range.</p>
+      </div>
+      <div class="cols">
+        <div>
+          <p class="label">Write</p>
+          <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        </div>
+        <div>
+          <p class="label">Pages</p>
+          <a href={u('/work')}>Work</a> · <a href={u('/about')}>Story</a> · <a href={u('/contact')}>Contact</a>
+        </div>
+      </div>
+    </div>
+    <div class="fine label">
+      <span>© {year} Skog &amp; Sisu · {SITE.makerName}</span>
+      <span class="lakes" aria-hidden="true"><i></i><i></i><i></i></span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer { padding-top: var(--s8); overflow: hidden; }
+  .big {
+    margin: 0 0 var(--s7); font: 400 clamp(3.4rem, 15vw, 13rem)/0.85 var(--display); letter-spacing: -0.04em;
+    font-variation-settings: 'SOFT' 100; white-space: nowrap;
+  }
+  .big em { color: var(--lake-soft); }
+  .grid { display: grid; gap: var(--s6); }
+  @media (min-width: 768px) { .grid { grid-template-columns: 1fr 1.6fr; align-items: start; } }
+  .mark { display: flex; gap: var(--s4); align-items: flex-end; }
+  .tag { margin: 0; font-size: 1.05rem; line-height: 1.45; }
+  .cols { display: grid; gap: var(--s5); grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  .cols .label { margin-bottom: var(--s2); }
+  .cols a { overflow-wrap: anywhere; }
+  .fine { display: flex; justify-content: space-between; align-items: center; gap: var(--s4); padding-block: var(--s5); margin-top: var(--s7); border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent); }
+  .lakes { display: grid; gap: 4px; width: 60px; }
+  .lakes i { display: block; height: 2px; background: var(--lake-soft); border-radius: 2px; }
+  .lakes i:nth-child(2) { margin-left: 10px; }
+  .lakes i:nth-child(3) { margin-left: 20px; }
+</style>

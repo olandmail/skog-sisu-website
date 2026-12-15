@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import Picture from '../components/Picture.astro';
+import { forSale, SITE, u, askAbout, mailto } from '../lib/site';
+---
+<Base title="Available now" description="Handmade pieces that are still looking for a home. Each one is one of a kind.">
+  <section class="band head-band">
+   <div class="wrap head">
+    <p class="label">One of one · ready to go home</p>
+    <h1>Available <em>now.</em></h1>
+    <p class="lede measure">These are still looking for a home. Each one is the only one. If one catches your eye, send me a note and we'll talk it over. Local pickup in {SITE.pickup}, and I can quote shipping.</p>
+   </div>
+  </section>
+
+  {forSale.length === 0 ? (
+    <section class="wrap"><p class="lede">Everything's spoken for at the moment. <a href={mailto('Skog & Sisu: commission')}>Ask about a commission</a> or check back soon.</p></section>
+  ) : (
+    <ul class="wrap list">
+      {forSale.map((p, i) => (
+        <li class="item" data-reveal>
+          <a class="photo" href={u(`/work/${p.slug}`)} tabindex="-1" aria-hidden="true"><Picture photo={p.photos[0]} class="pic--lg" eager={i < 2} sizes="(min-width: 900px) 560px, 100vw" /></a>
+          <div class="text">
+            <p class="label">{p.category}</p>
+            <h2><a href={u(`/work/${p.slug}`)}>{p.title}</a></h2>
+            {p.description && <p class="desc">{p.description.split('. ')[0].replace(/\.?$/, '.')}</p>}
+            <p class="spec label">{[p.wood, p.dimensions].filter(Boolean).join(' · ')}</p>
+            <div class="actions">
+              <a class="btn btn-buy" href={askAbout(p.title)}>Ask about this piece</a>
+              <a class="btn" href={u(`/work/${p.slug}`)}>Details</a>
+            </div>
+          </div>
+        </li>
+      ))}
+    </ul>
+  )}
+</Base>
+
+<style>
+  .head-band { margin-bottom: var(--s8); }
+  .head { padding-block: var(--s8); }
+  .head h1 { margin: var(--s3) 0 var(--s5); }
+  .list { list-style: none; margin: 0 auto; display: grid; gap: var(--s9); padding-bottom: var(--s8); }
+  .item { display: grid; gap: var(--s5); align-items: center; }
+  @media (min-width: 900px) {
+    .item { grid-template-columns: 1fr 1fr; gap: var(--s8); }
+    .item:nth-child(even) .photo { order: 2; }
+  }
+  .photo { display: block; }
+  .photo :global(.pic) { max-height: 72vh; }
+  .text h2 { font-size: clamp(2rem, 1.5rem + 1.8vw, 3.2rem); margin: var(--s2) 0 var(--s4); }
+  .item .photo:hover :global(.pic img) { scale: 1.04; }
+  .text h2 a { text-decoration: none; }
+  .text h2 a:hover { text-decoration: underline; }
+  .desc { max-width: 46ch; }
+  .spec { text-transform: none; letter-spacing: 0.02em; }
+  .actions { display: flex; gap: var(--s3); flex-wrap: wrap; margin-top: var(--s5); }
+</style>
